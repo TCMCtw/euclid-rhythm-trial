@@ -45,7 +45,7 @@
   .sounds button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;
                  border-radius:11px;padding:11px 6px;min-height:48px}
   .sounds button.on{background:var(--green-l);border-color:var(--green);color:var(--green-d);font-weight:700}
-  #grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:14px 0 6px}
+  #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
   #grid button{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:9px;background:#fff;
                padding:0;font:inherit;font-size:12px;color:#aeb6b2}
   #grid button.beat{border-color:#b9c4bf}
@@ -60,12 +60,12 @@
   summary{font-size:15px;font-weight:600;color:var(--green-d);cursor:pointer;min-height:34px;display:flex;align-items:center}
   details p{font-size:14.5px;color:#37403c;margin:8px 0}
   footer{margin-top:20px;font-size:12px;color:#8b938f;text-align:center;line-height:1.6}
-  @media (min-width:520px){ body{font-size:18px} h1{font-size:24px} #grid button{font-size:14px} }
+  @media (min-width:520px){ body{font-size:18px} h1{font-size:24px} #grid{grid-template-columns:repeat(8,1fr)} #grid button{font-size:14px} }
 </style>
 </head>
 <body>
 <header>
-  <h1>歐幾里得節奏<span class="sub" data-i18n="sub">Euclidean Rhythm</span></h1>
+  <h1><span data-i18n="title">歐幾里得節奏</span><span class="sub" data-i18n="sub">Euclidean Rhythm</span></h1>
   <div class="lang">
     <button id="zh" class="on">中文</button><button id="en">EN</button>
   </div>
@@ -136,7 +136,7 @@
 (function(){
   "use strict";
   var I18N = {
-    zh: {sub:"Euclidean Rhythm", lead:"把幾下打擊平均分在幾格裡，按播放就聽得到。",
+    zh: {title:"歐幾里得節奏", sub:"Euclidean Rhythm", lead:"把幾下打擊平均分在幾格裡，按播放就聽得到。",
       hits:"打幾下", hitsSub:"hits（重音數）", steps:"分幾格", stepsSub:"steps（4 格 = 1 拍）",
       tempo:"速度", play:"▶ 播放", stop:"■ 停止", playHint:"按播放聽循環，再按一次停止。",
       lgHit:"打擊", lgRest:"休息", lgNow:"橘框＝現在這格", preset:"常用例子", sound:"音色",
@@ -145,7 +145,7 @@
       m2:"用法：先選打幾下、分幾格，按播放聽循環。每圈的第一下音高一點，方便聽出從哪裡開始；按格子可以單獨聽那一格的音。速度用 BPM，4 格算 1 拍。",
       m3:"這是給學生玩的測試版，還不是正式工具。有想加的功能（例如節拍器、跟著打、存成 MIDI）再跟我說。",
       ver:"v0.1 測試版 · 台灣合唱音樂中心製作"},
-    en: {sub:"歐幾里得節奏", lead:"Spread a few hits as evenly as possible across a few steps, then press play.",
+    en: {title:"Euclidean Rhythm", sub:"歐幾里得節奏", lead:"Spread a few hits as evenly as possible across a few steps, then press play.",
       hits:"Hits", hitsSub:"how many hits (k)", steps:"Steps", stepsSub:"how many steps (n) · 4 steps = 1 beat",
       tempo:"Tempo", play:"▶ Play", stop:"■ Stop", playHint:"Press play to hear the loop; press again to stop.",
       lgHit:"hit", lgRest:"rest", lgNow:"orange = current step", preset:"Common examples", sound:"Sound",
@@ -159,10 +159,34 @@
   var S = {k:3, n:8, bpm:100, sound:"wood", playing:false, step:0};
 
   // ---- pattern ----
+  // Bjorklund's algorithm: the canonical Euclidean distribution, rotated to start on a hit.
   function pattern(k,n){
-    var out=[];
-    for(var i=0;i<n;i++){ out.push(Math.floor((i+1)*k/n) - Math.floor(i*k/n)); }
-    return out;
+    k=Math.max(0,Math.min(k,n));
+    if(k===0) return new Array(n).fill(0);
+    if(k===n) return new Array(n).fill(1);
+    var counts=[], remainders=[k], divisor=n-k, level=0;
+    while(true){
+      counts.push(Math.floor(divisor/remainders[level]));
+      remainders.push(divisor % remainders[level]);
+      divisor = remainders[level];
+      level++;
+      if(remainders[level] <= 1) break;
+    }
+    counts.push(divisor);
+    var pat=[];
+    (function build(lv){
+      if(lv===-1){ pat.push(0); }
+      else if(lv===-2){ pat.push(1); }
+      else {
+        for(var i=0;i<counts[lv];i++) build(lv-1);
+        if(remainders[lv]!==0) build(lv-2);
+      }
+    })(level);
+    while(pat.length<n) pat.push(0);
+    pat = pat.slice(0,n);
+    var first = pat.indexOf(1);
+    if(first>0) pat = pat.slice(first).concat(pat.slice(0,first));
+    return pat;
   }
   var NAMES = {
     "3,8":  {zh:"3 下 8 格：tresillo（拉丁 3+3+2）", en:"3 in 8: tresillo (Latin 3+3+2)"},
