@@ -193,17 +193,13 @@
     if(first>0) pat = pat.slice(first).concat(pat.slice(0,first));
     return pat;
   }
+  // Names only. No grouping numbers here: the 分組 line is computed from the pattern actually played.
   var NAMES = {
-    "3,8":  {zh:"3 下 8 格：tresillo（拉丁 3+3+2）", en:"3 in 8: tresillo (Latin 3+3+2)"},
+    "3,8":  {zh:"3 下 8 格：tresillo（拉丁）", en:"3 in 8: tresillo (Latin)"},
     "4,9":  {zh:"4 下 9 格：aksak（土耳其）", en:"4 in 9: aksak (Turkish)"},
     "7,12": {zh:"7 下 12 格：非洲鐘形節奏", en:"7 in 12: African bell pattern"},
     "5,8":  {zh:"5 下 8 格：cinquillo 家族", en:"5 in 8: cinquillo family"},
-    "2,5":  {zh:"2 下 5 格：常見的 3+2", en:"2 in 5: the familiar 3+2"},
-    "3,4":  {zh:"3 下 4 格：3+1", en:"3 in 4: 3+1"},
-    "5,12": {zh:"5 下 12 格：3+3+2+2+2", en:"5 in 12: 3+3+2+2+2"},
-    "4,7":  {zh:"4 下 7 格：2+2+2+1", en:"4 in 7: 2+2+2+1"},
-    "7,16": {zh:"7 下 16 格：2+2+2+2+2+3+3", en:"7 in 16: 2+2+2+2+2+3+3"},
-    "9,16": {zh:"9 下 16 格：古巴 son clave 的感覺", en:"9 in 16: son clave feel"}
+    "9,16": {zh:"9 下 16 格：son clave 的感覺", en:"9 in 16: son clave feel"}
   };
   var PRESETS = [
     {k:3,n:8,zh:"3 / 8",en:"3 / 8"},
