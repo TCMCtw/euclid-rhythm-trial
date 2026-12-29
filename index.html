@@ -56,6 +56,7 @@
   .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
   .name{font-size:15px;margin:12px 0 0;min-height:22px}
   .name b{color:var(--green-d)}
+  .grp{font-size:14px;color:var(--muted);margin:2px 0 0;min-height:20px}
   details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   summary{font-size:15px;font-weight:600;color:var(--green-d);cursor:pointer;min-height:34px;display:flex;align-items:center}
   details p{font-size:14.5px;color:#37403c;margin:8px 0}
@@ -98,6 +99,7 @@
 
 <div id="grid" role="group" aria-label="pattern"></div>
 <p class="name" id="patName"></p>
+<p class="grp" id="patGrp"></p>
 <div class="legend">
   <span><i style="background:#1f7a3d"></i><span data-i18n="lgHit">打擊</span></span>
   <span><i style="background:#fff;border:1px solid #b9c4bf"></i><span data-i18n="lgRest">休息</span></span>
@@ -123,7 +125,8 @@
   <div id="moreBody">
     <p data-i18n="m1">歐幾里得節奏（Euclidean rhythm）是把「幾下」盡量平均地分散在「幾格」裡。3 下分 8 格會得到 3+3+2 的感覺，就是拉丁音樂的 tresillo；4 下分 9 格是土耳其的 aksak；7 下分 12 格是非洲的鐘形節奏。</p>
     <p data-i18n="m2">用法：先選打幾下、分幾格，按播放聽循環。每圈的第一下音高一點，方便聽出從哪裡開始；按格子可以單獨聽那一格的音。速度用 BPM，4 格算 1 拍。</p>
-    <p data-i18n="m3">這是給學生玩的測試版，還不是正式工具。有想加的功能（例如節拍器、跟著打、存成 MIDI）再跟我說。</p>
+    <p data-i18n="m3">沒有聲音的話，先檢查手機側邊的靜音鍵，再確認音量沒有轉到最小；按一下播放鍵才會出聲。</p>
+    <p data-i18n="m4">這是給學生玩的測試版，還不是正式工具。有想加的功能（例如節拍器、跟著打、存成 MIDI）再跟我說。</p>
   </div>
 </details>
 
@@ -143,7 +146,8 @@
       sWood:"木魚", sClap:"拍手", sDrum:"鼓", more:"更多說明",
       m1:"歐幾里得節奏（Euclidean rhythm）是把「幾下」盡量平均地分散在「幾格」裡。3 下分 8 格會得到 3+3+2 的感覺，就是拉丁音樂的 tresillo；4 下分 9 格是土耳其的 aksak；7 下分 12 格是非洲的鐘形節奏。",
       m2:"用法：先選打幾下、分幾格，按播放聽循環。每圈的第一下音高一點，方便聽出從哪裡開始；按格子可以單獨聽那一格的音。速度用 BPM，4 格算 1 拍。",
-      m3:"這是給學生玩的測試版，還不是正式工具。有想加的功能（例如節拍器、跟著打、存成 MIDI）再跟我說。",
+      m3:"沒有聲音的話，先檢查手機側邊的靜音鍵，再確認音量沒有轉到最小；按一下播放鍵才會出聲。",
+      m4:"這是給學生玩的測試版，還不是正式工具。有想加的功能（例如節拍器、跟著打、存成 MIDI）再跟我說。",
       ver:"v0.1 測試版 · 台灣合唱音樂中心製作"},
     en: {title:"Euclidean Rhythm", sub:"歐幾里得節奏", lead:"Spread a few hits as evenly as possible across a few steps, then press play.",
       hits:"Hits", hitsSub:"how many hits (k)", steps:"Steps", stepsSub:"how many steps (n) · 4 steps = 1 beat",
@@ -152,7 +156,8 @@
       sWood:"Woodblock", sClap:"Clap", sDrum:"Drum", more:"More about this",
       m1:"A Euclidean rhythm spreads a number of hits as evenly as possible over a number of steps. 3 hits in 8 steps gives a 3+3+2 feel, the Latin tresillo; 4 in 9 is the Turkish aksak; 7 in 12 is the African bell pattern.",
       m2:"How to use: choose the hits and the steps, then press play to hear the loop. The first hit of each cycle is a little higher so you can hear where it starts; tap a cell to hear that step alone. Tempo is in BPM with 4 steps to the beat.",
-      m3:"This is a test version to play with, not a finished tool yet. Tell me what else you'd want (metronome, play-along, MIDI export).",
+      m3:"If you hear nothing, check the phone's side mute switch first, then the volume; sound only starts after you press play.",
+      m4:"This is a test version to play with, not a finished tool yet. Tell me what else you'd want (metronome, play-along, MIDI export).",
       ver:"v0.1 test build · 台灣合唱音樂中心 Produced by Taiwan Choral Music Center"}
   };
   var lang = "zh";
@@ -216,6 +221,18 @@
 
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 
+  function grouping(pat){
+    var n=pat.length, idx=[];
+    for(var i=0;i<n;i++) if(pat[i]) idx.push(i);
+    if(!idx.length) return "";
+    var g=[];
+    for(var j=0;j<idx.length;j++){
+      var next = (j+1<idx.length) ? idx[j+1] : idx[0]+n;
+      g.push(next-idx[j]);
+    }
+    return g.join(" + ");
+  }
+
   function render(){
     kVal.textContent=S.k; nVal.textContent=S.n; bVal.textContent=S.bpm;
     var p=pattern(S.k,S.n);
@@ -233,6 +250,8 @@
     var key=S.k+","+S.n;
     var nm=NAMES[key];
     patName.innerHTML = nm ? ("<b>"+(lang==="zh"?nm.zh:nm.en)+"</b>") : "";
+    var g=grouping(p);
+    $("patGrp").textContent = g ? ((lang==="zh"?"分組 ":"grouping ")+g) : "";
     $("kMinus").disabled = S.k<=1;
     $("kPlus").disabled = S.k>=S.n;
     $("nMinus").disabled = S.n<=2;
